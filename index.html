@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>منصة صفاء المصري - مدرسة التميز</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #800000; --gold: #D4AF37; --soft-rose: #fdf5f4; }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #fdfcfb;
+            /* خلفية رموز رياضية مدمجة */
+            background-image: url('https://www.transparenttextures.com/patterns/mathematical-symbols.png');
+            margin: 0; padding: 20px; min-height: 100vh;
+        }
+
+        .admin-nav {
+            background: rgba(128, 0, 0, 0.9);
+            backdrop-filter: blur(8px);
+            padding: 12px; border-radius: 15px; margin-bottom: 25px;
+            display: flex; justify-content: center; gap: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            position: sticky; top: 10px; z-index: 1000;
+        }
+
+        .btn-nav {
+            background: var(--gold); border: none; padding: 10px 25px;
+            border-radius: 10px; cursor: pointer; font-weight: bold; font-family: 'Cairo';
+            transition: 0.3s;
+        }
+
+        .btn-nav:hover { background: #fff; transform: translateY(-2px); }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            max-width: 850px; margin: auto; padding: 45px;
+            border-radius: 35px; border: 2px solid var(--primary);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center; position: relative;
+        }
+
+        .question-box {
+            background: var(--soft-rose); padding: 30px; border-radius: 20px;
+            border-right: 10px solid var(--primary); margin: 25px 0;
+            font-size: 17pt; font-weight: 700; line-height: 1.6; color: #222;
+        }
+
+        .opt-btn {
+            display: block; width: 100%; padding: 16px; margin: 10px 0;
+            background: #fff; border: 2px solid #eee; border-radius: 15px;
+            cursor: pointer; font-family: 'Cairo'; font-size: 14pt; font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .opt-btn:hover { background: var(--primary); color: white; transform: scale(1.01); }
+
+        #results-area {
+            display: none; background: white; padding: 30px; border-radius: 25px;
+            max-width: 1200px; margin: 20px auto; border: 4px double var(--primary);
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { background: var(--primary); color: var(--gold); padding: 15px; font-size: 11pt; }
+        td { border: 1px solid #ddd; padding: 15px; font-size: 10.5pt; text-align: right; }
+
+        input, select { width: 80%; padding: 15px; border-radius: 12px; border: 2px solid #ddd; font-family: 'Cairo'; margin-bottom: 10px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="admin-nav">
+    <button class="btn-nav" onclick="location.reload()">🔄 اختبار جديد</button>
+    <button class="btn-nav" onclick="unlockAdmin()">🔒 السجل المعتمد</button>
+</div>
+
+<div id="quiz-section" class="card">
+    <h1 style="color:var(--primary); margin-bottom:0;">مدرسة الملك عبدالله الثاني للتميز</h1>
+    <p style="font-weight:bold; color:#666;">مقياس تشخيص الصعوبات (دراسة الشمري - 20 فقرة)</p>
+    
+    <div id="setup-area">
+        <input type="text" id="sName" placeholder="الاسم الرباعي للطالبة">
+        <select id="sClass">
+            <option value="">اختاري الشعبة</option>
+            <option value="9/أ">9 / أ</option><option value="9/ب">9 / ب</option>
+            <option value="9/ج">9 / ج</option><option value="9/د">9 / د</option>
+        </select>
+        <br><br>
+        <button onclick="startApp()" style="padding:15px 60px; background:var(--primary); color:white; border:none; border-radius:50px; cursor:pointer; font-weight:bold; font-size:15pt;">ابدئي المقياس ✨</button>
+    </div>
+
+    <div id="questions-area" class="hidden">
+        <div id="q-number" style="color:var(--primary); font-weight:900; font-size:14pt;"></div>
+        <div id="q-text" class="question-box"></div>
+        <button class="opt-btn" onclick="nextQ(5)">أوافق بشدة ✅</button>
+        <button class="opt-btn" onclick="nextQ(4)">أوافق ✔️</button>
+        <button class="opt-btn" onclick="nextQ(3)">محايد ➖</button>
+        <button class="opt-btn" onclick="nextQ(2)">أرفض ✖️</button>
+        <button class="opt-btn" onclick="nextQ(1)">أرفض بشدة ❌</button>
+    </div>
+
+    <div id="finish-area" class="hidden">
+        <h2 style="color: green;">تم الحفظ بنجاح يا مبدعة 🌟</h2>
+        <button onclick="location.reload()" style="padding:10px 30px; background:var(--primary); color:white; border:none; border-radius:10px; cursor:pointer;">طالبة جديدة</button>
+    </div>
+</div>
+
+<div id="results-area">
+    <div id="pdf-content">
+        <div style="text-align:center; border-bottom:4px solid var(--primary); padding-bottom:10px;">
+            <h2 style="margin:0;">سجل التشخيص والبرامج الإثرائية - مدرسة التميز</h2>
+            <p>المعلمة: <b>صفاء المصري</b> | إشراف: <b>أ. دعاء بلعاوي</b></p>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:18%">الطالبة</th>
+                    <th style="width:7%">الدرجة</th>
+                    <th style="width:33%">التشخيص العلمي</th>
+                    <th style="width:42%">البرنامج الإثرائي المقترح</th>
+                </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+        </table>
+    </div>
+    <div style="text-align:center; margin-top:20px;">
+        <button onclick="downloadPDF()" style="background:#2e7d32; color:white; padding:15px 40px; border:none; border-radius:10px; cursor:pointer; font-weight:bold;">تحميل PDF 📄</button>
+    </div>
+</div>
+
+<script>
+    let currentIdx = 0; let answers = [];
+    // الفقرات الـ 20 كاملة دون أي اختصار
+    const questions = [
+        {q: "أواجه صعوبة في فهم العلاقة بين القوانين الجبرية والرسومات الهندسية.", c: "معرفي"},
+        {q: "أشعر بالتشتت وضياع التركيز عندما تتطلب المسألة أكثر من خطوة للحل.", c: "معرفي"},
+        {q: "أخطائي في العمليات الحسابية البسيطة (ضرب، قسمة) تضيع عليّ علامات السؤال.", c: "معرفي"},
+        {q: "أنسى القواعد والقوانين الأساسية التي درسناها في السنوات السابقة ولا أستحضرها.", c: "معرفي"},
+        {q: "أجد صعوبة كبيرة في تحويل الكلام اللفظي في المسألة إلى رموز ومعادلات.", c: "معرفي"},
+        {q: "يتملكني الخوف والتوتر بمجرد معرفتي بوجود اختبار قصير (Quiz) في الرياضيات.", c: "نفسي"},
+        {q: "أفقد تركيزي تماماً إذا رأيتُ رموزاً معقدة أو غريبة في بداية السؤال الرياضي.", c: "نفسي"},
+        {q: "أخجل من سؤال المعلمة أمام زميلاتي عن فكرة لم أفهمها خوفاً من الانتقاد.", c: "نفسي"},
+        {q: "أشعر أن وقت الحصة أو الامتحان ينتهي قبل أن أتمكن من تنظيم تفكيري للحل.", c: "نفسي"},
+        {q: "أفضل دراسة أي مادة أخرى وتأجيل الرياضيات لآخر الوقت لشعوري بضيق منها.", c: "نفسي"},
+        {q: "أشعر أن شرح الدروس سريع جداً ولا أتمكن من استيعاب كل التفاصيل الهامة.", c: "تعليمي"},
+        {q: "أجد أن لغة الكتاب معقدة وأحتاج لأمثلة من واقع حياتي اليومية لأفهم بعمق.", c: "تعليمي"},
+        {q: "أستوعب الدرس بشكل أفضل عندما تستخدم المعلمة فيديوهات أو وسائل بصرية.", c: "تعليمي"},
+        {q: "أشعر بضغط كبير بسبب كثرة الدروس المطلوب إنجازها في وقت زمني قصير.", c: "تعليمي"},
+        {q: "ألجأ لحفظ خطوات الحل بدلاً من فهمها لأضمن علامة النجاح فقط وتجاوز المادة.", c: "تعليمي"},
+        {q: "لا تتوفر لدي بيئة هادئة أو مشجعة في المنزل تساعدني على حل الواجبات بتركيز.", c: "بيئي"},
+        {q: "أشعر بضغط نفسي كبير من أهلي لأنهم يطلبون مني دائماً الحصول على العلامة الكاملة.", c: "بيئي"},
+        {q: "لا أعرف مواطن خطئي في حلولي إلا بعد فوات الأوان وأحتاج لتصحيح فوري ومباشر.", c: "بيئي"},
+        {q: "عدد الطالبات الكبير داخل الغرفة الصفية يقلل من فرصتي في الفهم والمناقشة.", c: "بيئي"},
+        {q: "أرى أن مادة الرياضيات مادة جافة ومجردة ولا تناسب هواياتي وميولي الإبداعية.", c: "بيئي"}
+    ];
+
+    function startApp() {
+        if(!document.getElementById('sName').value || !document.getElementById('sClass').value) return alert("أدخلي البيانات أولاً 😍");
+        document.getElementById('setup-area').classList.add('hidden');
+        document.getElementById('questions-area').classList.remove('hidden');
+        showQ();
+    }
+
+    function showQ() {
+        if(currentIdx < questions.length) {
+            document.getElementById('q-number').innerText = `الفقرة ${currentIdx+1} من 20`;
+            document.getElementById('q-text').innerText = questions[currentIdx].q;
+        } else {
+            document.getElementById('questions-area').classList.add('hidden');
+            document.getElementById('finish-area').classList.remove('hidden');
+            saveToDB();
+        }
+    }
+
+    function nextQ(v) { answers[currentIdx] = v; currentIdx++; showQ(); }
+
+    function saveToDB() {
+        const name = document.getElementById('sName').value;
+        const cls = document.getElementById('sClass').value;
+        let cats = {"معرفي":0, "نفسي":0, "تعليمي":0, "بيئي":0};
+        answers.forEach((v, i) => cats[questions[i].c] += v);
+        let top = Object.keys(cats).reduce((a, b) => cats[a] > cats[b] ? a : b);
+        
+        const bank = {
+            "معرفي": {d:"<b>فجوات معرفية:</b> صعوبة في تحويل المسائل اللفظية لرموز.", p:"<b>برنامج الجسور:</b> تبسيط لفظي واستخدام النمذجة الحسية."},
+            "نفسي": {d:"<b>قلق الأداء:</b> توتر يعيق عمليات التفكير العليا.", p:"<b>برنامج ثقتي:</b> تدريبات استرخاء وتعزيز التقدير الذاتي."},
+            "تعليمي": {d:"<b>نمط تعلم غير مشبع:</b> الحاجة لإبداع ووسائل بصرية.", p:"<b>سيمفونية الرياضيات:</b> دمج الفن والخرائط الذهنية في الشرح."},
+            "بيئي": {d:"<b>مشتتات خارجية:</b> تأثر بضغوط المنزل أو كثافة الصف.", p:"<b>واحة الهدوء:</b> تعديل البيئة الدراسية وإرشاد الأهل."}
+        };
+
+        let db = JSON.parse(localStorage.getItem('safaa_master_final') || '[]');
+        db.push({name, cls, total: answers.reduce((a,b)=>a+b), diag: bank[top].d, prog: bank[top].p});
+        localStorage.setItem('safaa_master_final', JSON.stringify(db));
+    }
+
+    function unlockAdmin() {
+        if(prompt("الرمز السري:") === "2026") {
+            document.getElementById('quiz-section').classList.add('hidden');
+            document.getElementById('results-area').style.display = 'block';
+            loadTable();
+        }
+    }
+
+    function loadTable() {
+        let db = JSON.parse(localStorage.getItem('safaa_master_final') || '[]');
+        document.getElementById('table-body').innerHTML = db.reverse().map(r => `
+            <tr>
+                <td><b>${r.name}</b><br>${r.cls}</td>
+                <td style="text-align:center; font-weight:bold;">${r.total}</td>
+                <td>${r.diag}</td>
+                <td>${r.prog}</td>
+            </tr>`).join('');
+    }
+
+    function downloadPDF() {
+        html2pdf().from(document.getElementById('pdf-content')).set({
+            margin: 0.3, filename: 'سجل_صفاء_المصري.pdf', jsPDF: { orientation: 'landscape' }
+        }).save();
+    }
+</script>
+</body>
+</html>
